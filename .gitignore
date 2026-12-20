@@ -1,5 +1,31 @@
+# build artifacts
 *.o
+*.obj
 *.d
 *.exe
 /wmadecrypt
+/build/
+/dist/
+
+# debug and coverage artifacts
+*.pdb
+*.dSYM/
+*.gcno
+*.gcda
+
+# temporary recovery files
 *.tmp.*
+
+# local development tools
+/compile_commands.json
+/.cache/
+/.vscode/
+/.idea/
+*.swp
+*.swo
+*~
+
+# operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
