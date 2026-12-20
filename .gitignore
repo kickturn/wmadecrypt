@@ -2,4 +2,7 @@
 *.d
 *.exe
 /wmadecrypt
+/build/
+/dist/
 *.tmp.*
+/.cache/
