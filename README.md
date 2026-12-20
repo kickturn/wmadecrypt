@@ -6,16 +6,6 @@ for more info: see https://ayaanjm.com/wmadecrypt
 
 wmadecrypt is a small, native command-line preservation utility program that restores supported `.wma` files affected by microsoft's old personalv2 copy-protection mechanism within windows media drm (wmdrm). 
 
-## what the program does
-
-- reads a supported asf/wma file and checks its encryption metadata and packet structure;
-- derives the necessary legacy key material entirely offline;
-- decrypts the compressed audio payload directly, without decoding or re-encoding it;
-- replaces the legacy encryption header with an equally sized asf padding object and clears the encrypted-stream flag;
-- writes a new wma file while keeping the original untouched;
-- processes entire directories and subdirectories natively, preserving relative paths;
-- rejects unsupported structures and reports truncated source data when detected.
-
 ## compatibility: will my file work?
 
 `PersonalV2` is a label used in the license-acquisition url, not a guarantee of a single cryptographic format. different windows media versions can produce different kinds of personally protected files. this release recognizes **both tested 24-character kid shapes**: unpadded base64 and 22 base64 characters followed by `==`. the asf packet layout still has to match.
@@ -33,18 +23,6 @@ wmadecrypt is a small, native command-line preservation utility program that res
 | mp3, flac, wav, aac, mp4 and other non-asf formats | not supported |
 | incomplete or damaged source files | some recoverable; missing bytes cannot be recreated |
 
-### how to check your own file
-
-you do not need to recognize drm headers by hand. first [build the program](#build-from-source), then point it at an original file, without specifying an output:
-
-```sh
-./wmadecrypt --key 'old recording.wma'
-```
-
-if the header check prints key information, that is an encouraging sign, but not proof that every audio packet is supported. an unsupported header or missing encryption object means that this version cannot process the file as provided. it does not prove that all recovery methods would fail.
-
-next try the actual recovery command in [restore a recording](#restore-a-recording) and listen to the result. a playable file and a complete source are separate questions.
-
 ## build from source
 
 ### linux
@@ -59,7 +37,6 @@ sudo apt install build-essential
 make
 make check
 ```
-
 
 ### windows
 
@@ -83,13 +60,11 @@ run it directly from powershell:
 .\wmadecrypt.exe 'C:\Music' 'C:\Music-restored'
 ```
 
-
 ## restore a recording
 
-1. keep the original file, preferably in a separate backup.
-2. choose an output filename that does not already exist.
-3. run the tool with the original filename first and the restored filename second.
-4. open the restored file in a player that can decode wma audio and listen to the beginning, middle and end.
+1. keep the original file, preferably in a separate backup. for safekeeping!
+2. run the tool with the original filename first and the restored filename second.
+3. open the restored file in a player that can decode wma audio and listen to the beginning, middle and end! hooray.
 
 ```sh
 ./wmadecrypt 'protected recording.wma' 'restored recording.wma'
@@ -121,34 +96,6 @@ this reports the kid and derived key information after header validation, withou
 artist and album subfolders are preserved, including names with spaces and unicode. the examples above use linux shell syntax; on windows, use `.\wmadecrypt.exe` with the same arguments and windows paths. the output root is created if necessary (its parent must already exist). the input and output trees must not overlap. symbolic links and windows junctions inside the input tree are not followed, and linked directories in the output tree are refused. other file extensions are ignored. existing output files are skipped rather than overwritten. files with no legacy encryption object are skipped if their headers otherwise pass the checks; unsupported or malformed files are reported as failures. neither is copied to the output.
 
 one failed recording does not stop the rest. the final summary reports restored files, truncation warnings, skips and failures. a batch exits with status 1 if any file or directory operation failed, even if other files were successfully restored. otherwise it exits with status 0. a truncated result counts as restored with a warning, not as a complete reconstruction of missing audio. read the individual messages and keep the source files; the destination is not a full copy of your library.
-
-## how the recovery works
-
-normally the historical drm client obtains a key from a license and uses it to decrypt compressed audio. the missing license was the main problem with the old collection. studying the older windows media implementation revealed a deterministic key-generation mechanism using fixed material embedded in the client and the public kid. for the supported files, the original key can be reproduced locally rather than recovered through the retired service. a different key format, even with the same personalv2 label, may not share this property.
-
-in simplified terms:
-
-```text
-historical asf/wma file
-        |
-        v
-validate header and identify a supported kid format
-        |
-        v
-reproduce historical key derivation
-        |
-        v
-decrypt each supported compressed audio payload
-        |
-        v
-replace encryption metadata with padding
-        |
-        v
-write a new wma file of the original size
-```
-
-the implementation uses sha-1 during key derivation and the historical asf payload cipher (rc4, des and multiswap).
-
 
 ## licensing and attribution
 
